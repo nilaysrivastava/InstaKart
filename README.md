@@ -161,6 +161,14 @@ The backend tests exercise guest scenarios, budgets, people counts and unauthent
 
 Render Free services sleep after 15 minutes idle and can take about a minute to wake up. Free hours are shared across your workspace's web services. Supabase Free projects may pause after inactivity. No paid database, worker, persistent disk or AI service is required. Usage is subject to each provider's included limits; see [Render Free](https://render.com/docs/free) and [Supabase pricing](https://supabase.com/pricing).
 
+### Scheduled availability checks
+
+[InstaKart availability](https://github.com/nilaysrivastava/InstaKart/actions/workflows/availability.yml) runs every six hours at minute 23 UTC, and can also be run manually. It queries one public product directly through Supabase's Data API, then checks the deployed catalog. A direct database read avoids mistaking the process-only `/health` response or a cached catalog for database availability. The job retries transient failures and exits unsuccessfully if either check fails. It does not write data, invoke Groq, send auth emails or use an admin key. Enable GitHub Actions failure notifications in your personal notification settings to receive failed-run alerts.
+
+Supabase's [free-project pausing guidance](https://supabase.com/docs/guides/platform/free-project-pausing) says a few database requests each day are typically enough to avoid inactivity pausing. These checks reduce that risk; they do not provide a free-plan uptime guarantee. Render still sleeps when idle, and provider quotas/outages remain possible. GitHub [disables scheduled workflows after 60 days without repository activity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule); maintain this repository and re-enable the workflow from Actions if disabled. Scheduled runs can also be delayed or dropped.
+
+If Supabase is already paused, open [the InstaKart project](https://supabase.com/dashboard/project/rapspqgzwtyfiabsyker), select **Resume project**, wait for healthy status, and manually run the availability workflow. The public key intentionally cannot restore projects or bypass RLS. On 12 December 2026 the inactive project was restored without changing its data, accounts or free plan; the catalog, Groq planner and 20 isolated demo-account checks passed afterward.
+
 ## Deployment verification — 24–25 November 2026
 
 The service is live on the Render Free plan in Singapore. The Supabase project is `rapspqgzwtyfiabsyker` in Mumbai.

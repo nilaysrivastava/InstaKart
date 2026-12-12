@@ -1,0 +1,29 @@
+name: InstaKart availability
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/availability.yml
+      - scripts/check-availability.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: instakart-availability
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Check database and storefront
+        run: python3 scripts/check-availability.py
